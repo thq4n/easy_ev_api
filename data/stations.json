@@ -1,0 +1,57 @@
+[
+  {
+    "id": "0",
+    "name": "Saigon Centre",
+    "address": "65 Le Loi, Ben Nghe, District 1, Ho Chi Minh City, Vietnam",
+    "latitude": 10.7716,
+    "longitude": 106.7009,
+    "pricePerKwh": 1,
+    "chargerType": "CCS",
+    "powerKw": 240,
+    "available": true
+  },
+  {
+    "id": "1",
+    "name": "Vincom Center Dong Khoi",
+    "address": "72 Le Thanh Ton, Ben Nghe, District 1, Ho Chi Minh City, Vietnam",
+    "latitude": 10.777,
+    "longitude": 106.7015,
+    "pricePerKwh": 1,
+    "chargerType": "CCS",
+    "powerKw": 240,
+    "available": true
+  },
+  {
+    "id": "2",
+    "name": "Landmark 81",
+    "address": "720A Dien Bien Phu, Binh Thanh District, Ho Chi Minh City, Vietnam",
+    "latitude": 10.795,
+    "longitude": 106.7218,
+    "pricePerKwh": 1,
+    "chargerType": "CCS",
+    "powerKw": 240,
+    "available": true
+  },
+  {
+    "id": "3",
+    "name": "Bitexco Financial Tower",
+    "address": "2 Hai Trieu, Ben Nghe, District 1, Ho Chi Minh City, Vietnam",
+    "latitude": 10.7719,
+    "longitude": 106.7042,
+    "pricePerKwh": 1.2,
+    "chargerType": "CHAdeMO",
+    "powerKw": 50,
+    "available": false
+  },
+  {
+    "id": "4",
+    "name": "AEON Mall Tan Phu",
+    "address": "30 Bo Bao Tan Thang, Son Ky, Tan Phu, Ho Chi Minh City, Vietnam",
+    "latitude": 10.8015,
+    "longitude": 106.6186,
+    "pricePerKwh": 0.9,
+    "chargerType": "Type2",
+    "powerKw": 22,
+    "available": true
+  }
+]
