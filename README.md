@@ -13,6 +13,12 @@ npm start
 
 Server: `http://localhost:3000`
 
+Swagger UI (giống docs kiểu Swagger):
+
+- Local: http://localhost:3000/docs
+- Production: https://easy-ev-api.onrender.com/docs
+- Spec: `/openapi.yaml` hoặc `/openapi.json`
+
 Dev mode (auto reload):
 
 ```bash

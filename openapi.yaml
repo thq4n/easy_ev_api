@@ -1,0 +1,320 @@
+openapi: 3.0.3
+info:
+  title: Easy EV Course API
+  version: 1.0.0
+  description: |
+    REST API dùng để dạy Flutter gọi HTTP trong khóa Easy EV.
+
+    Schema khớp `EVStationEntity` trong app Flutter.
+  contact:
+    name: Easy EV Course
+servers:
+  - url: https://easy-ev-api.onrender.com
+    description: Production (Render free)
+  - url: http://localhost:3000
+    description: Local
+tags:
+  - name: Stations
+    description: CRUD trạm sạc EV
+paths:
+  /:
+    get:
+      tags: [Meta]
+      summary: API info + danh sách endpoint
+      operationId: getApiInfo
+      responses:
+        "200":
+          description: Thông tin API
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  name:
+                    type: string
+                  version:
+                    type: string
+                  endpoints:
+                    type: object
+                    additionalProperties:
+                      type: string
+  /stations:
+    get:
+      tags: [Stations]
+      summary: Lấy danh sách trạm sạc
+      description: |
+        Không có query → trả về tất cả.
+        Có `latitude`, `longitude`, `distance` → lọc theo bán kính (km) và thêm field `distanceKm`.
+      operationId: listStations
+      parameters:
+        - name: latitude
+          in: query
+          required: false
+          schema:
+            type: number
+            example: 10.77
+          description: Vĩ độ điểm tham chiếu
+        - name: longitude
+          in: query
+          required: false
+          schema:
+            type: number
+            example: 106.7
+          description: Kinh độ điểm tham chiếu
+        - name: distance
+          in: query
+          required: false
+          schema:
+            type: number
+            example: 5
+          description: Bán kính lọc (km). Phải dùng cùng latitude/longitude
+      responses:
+        "200":
+          description: Danh sách trạm
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Station"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+    post:
+      tags: [Stations]
+      summary: Tạo trạm sạc mới
+      operationId: createStation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StationInput"
+            example:
+              name: Test Station
+              address: 1 Nguyen Hue, District 1, HCMC
+              latitude: 10.773
+              longitude: 106.703
+              pricePerKwh: 1.1
+              chargerType: CCS
+              powerKw: 120
+              available: true
+      responses:
+        "201":
+          description: Đã tạo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Station"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /stations/{id}:
+    get:
+      tags: [Stations]
+      summary: Lấy 1 trạm theo id
+      operationId: getStation
+      parameters:
+        - $ref: "#/components/parameters/StationId"
+      responses:
+        "200":
+          description: Trạm tìm thấy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Station"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Stations]
+      summary: Thay thế toàn bộ trạm
+      operationId: replaceStation
+      parameters:
+        - $ref: "#/components/parameters/StationId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StationInput"
+      responses:
+        "200":
+          description: Đã cập nhật
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Station"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags: [Stations]
+      summary: Cập nhật một phần trạm
+      operationId: patchStation
+      parameters:
+        - $ref: "#/components/parameters/StationId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StationPatch"
+      responses:
+        "200":
+          description: Đã cập nhật
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Station"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Stations]
+      summary: Xóa trạm
+      operationId: deleteStation
+      parameters:
+        - $ref: "#/components/parameters/StationId"
+      responses:
+        "200":
+          description: Đã xóa
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Deleted
+                  station:
+                    $ref: "#/components/schemas/Station"
+        "404":
+          $ref: "#/components/responses/NotFound"
+components:
+  parameters:
+    StationId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        example: "0"
+      description: ID trạm sạc
+  schemas:
+    Station:
+      type: object
+      required:
+        - id
+        - name
+        - address
+        - latitude
+        - longitude
+        - pricePerKwh
+        - chargerType
+      properties:
+        id:
+          type: string
+          example: "0"
+        name:
+          type: string
+          example: Saigon Centre
+        address:
+          type: string
+          example: 65 Le Loi, Ben Nghe, District 1, Ho Chi Minh City, Vietnam
+        latitude:
+          type: number
+          example: 10.7716
+        longitude:
+          type: number
+          example: 106.7009
+        pricePerKwh:
+          type: number
+          example: 1
+        chargerType:
+          type: string
+          example: CCS
+        powerKw:
+          type: number
+          example: 240
+        available:
+          type: boolean
+          example: true
+        distanceKm:
+          type: number
+          description: Chỉ có khi lọc theo latitude/longitude/distance
+          example: 0.2
+    StationInput:
+      type: object
+      required:
+        - name
+        - address
+        - latitude
+        - longitude
+        - pricePerKwh
+        - chargerType
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        pricePerKwh:
+          type: number
+        chargerType:
+          type: string
+        powerKw:
+          type: number
+          default: -1
+        available:
+          type: boolean
+          default: true
+    StationPatch:
+      type: object
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        pricePerKwh:
+          type: number
+        chargerType:
+          type: string
+        powerKw:
+          type: number
+        available:
+          type: boolean
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Not Found
+        message:
+          type: string
+          example: Station with id "999" not found
+  responses:
+    BadRequest:
+      description: Body hoặc query không hợp lệ
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: Bad Request
+            message: latitude must be a number
+    NotFound:
+      description: Không tìm thấy resource
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: Not Found
+            message: Station with id "999" not found

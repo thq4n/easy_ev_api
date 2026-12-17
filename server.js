@@ -3,13 +3,27 @@ const cors = require("cors");
 const { v4: uuidv4 } = require("uuid");
 const fs = require("fs");
 const path = require("path");
+const swaggerUi = require("swagger-ui-express");
+const YAML = require("yaml");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const DATA_FILE = path.join(__dirname, "data", "stations.json");
+const OPENAPI_FILE = path.join(__dirname, "openapi.yaml");
 
 app.use(cors());
 app.use(express.json());
+
+const openApiDocument = YAML.parse(fs.readFileSync(OPENAPI_FILE, "utf8"));
+app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiDocument, {
+  customSiteTitle: "Easy EV Course API Docs",
+}));
+app.get("/openapi.yaml", (_req, res) => {
+  res.type("text/yaml").send(fs.readFileSync(OPENAPI_FILE, "utf8"));
+});
+app.get("/openapi.json", (_req, res) => {
+  res.json(openApiDocument);
+});
 
 function loadStations() {
   return JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
@@ -70,6 +84,8 @@ app.get("/", (_req, res) => {
   res.json({
     name: "Easy EV Course API",
     version: "1.0.0",
+    docs: "/docs",
+    openapi: "/openapi.yaml",
     endpoints: {
       "GET /stations": "List stations. Optional query: latitude, longitude, distance (km)",
       "GET /stations/:id": "Get one station",
